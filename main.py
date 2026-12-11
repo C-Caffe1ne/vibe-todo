@@ -38,20 +38,27 @@ def save_todos(todos):
     TODO_FILE.write_text(text, encoding="utf-8")
 
 
-def show_todos(todos):
-    """할 일 목록을 번호, 상태, 할 일 3칸짜리 표로 보여 줍니다."""
+def show_todos(todos, numbers=None, title="할 일 목록"):
+    """할 일 목록을 번호, 상태, 할 일 3칸짜리 표로 보여 줍니다.
+    numbers: 각 할 일 옆에 보여 줄 번호 목록. 안 주면 1, 2, 3...을 붙입니다.
+             (검색 결과처럼 일부만 보여 줄 때, 원래 번호를 그대로 보여 주려고 씁니다.)
+    title: 표 맨 위에 보여 줄 제목."""
     if not todos:
         print("할 일이 없습니다.")
         return
 
+    # 번호를 따로 받지 않았으면 1번부터 차례대로 붙입니다.
+    if numbers is None:
+        numbers = range(1, len(todos) + 1)
+
     # 표를 만들고, 맨 위 제목과 칸(열) 이름을 정합니다.
-    table = Table(title="할 일 목록")
+    table = Table(title=title)
     table.add_column("번호", justify="right")  # 숫자는 오른쪽 정렬
     table.add_column("상태", justify="center")  # 상태는 가운데 정렬
     table.add_column("할 일")
 
-    # enumerate(todos, start=1): 1번부터 번호를 붙여 하나씩 꺼냅니다.
-    for number, todo in enumerate(todos, start=1):
+    # zip(numbers, todos): 번호와 할 일을 짝지어 하나씩 꺼냅니다.
+    for number, todo in zip(numbers, todos):
         if todo["done"]:
             # [green]...[/green]: 이 사이 글자를 초록색으로 칠하라는 rich 표시
             status = "[green]완료[/green]"
@@ -118,6 +125,31 @@ def delete_todo(todos):
     print(f"'{removed['title']}'을(를) 삭제했습니다.")
 
 
+def search_todos(todos):
+    """검색어가 제목에 들어간 할 일만 골라서 보여 줍니다."""
+    keyword = input("검색어: ").strip()
+    if not keyword:
+        print("검색어가 비어 있습니다.")
+        return
+
+    # 검색 결과에 들어갈 할 일과, 그 할 일의 원래 번호를 따로 모읍니다.
+    # 원래 번호를 보여 줘야 그 번호로 바로 완료/삭제할 수 있습니다.
+    found_todos = []
+    found_numbers = []
+    for number, todo in enumerate(todos, start=1):
+        # casefold(): 영어 대소문자를 구분하지 않고 비교하려고 모두 소문자처럼 맞춥니다.
+        # (예: "milk"로 검색해도 "Milk 사기"가 찾아집니다.)
+        if keyword.casefold() in todo["title"].casefold():
+            found_todos.append(todo)
+            found_numbers.append(number)
+
+    if not found_todos:
+        print(f"'{keyword}'이(가) 들어간 할 일이 없습니다.")
+        return
+
+    show_todos(found_todos, numbers=found_numbers, title=f"'{keyword}' 검색 결과")
+
+
 def main():
     todos = load_todos()  # 시작할 때 파일에서 할 일 목록을 불러옴 (없으면 빈 목록)
 
@@ -125,7 +157,7 @@ def main():
     while True:
         print()
         print("===== 할 일 관리 =====")
-        print("1. 목록 보기  2. 추가  3. 완료  4. 삭제  5. 종료")
+        print("1. 목록 보기  2. 추가  3. 완료  4. 삭제  5. 종료  6. 검색")
         choice = input("메뉴 번호를 고르세요: ").strip()
 
         if choice == "1":
@@ -139,8 +171,10 @@ def main():
         elif choice == "5":
             print("프로그램을 종료합니다.")
             break  # 반복문을 빠져나가면 프로그램이 끝납니다.
+        elif choice == "6":
+            search_todos(todos)
         else:
-            print("1~5 중에서 골라 주세요.")
+            print("1~6 중에서 골라 주세요.")
 
 
 if __name__ == "__main__":
