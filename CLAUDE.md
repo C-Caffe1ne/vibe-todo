@@ -25,12 +25,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 3. 완료: 번호를 입력받아 해당 항목을 완료 처리합니다.
 4. 삭제: 번호를 입력받아 해당 항목을 지웁니다.
 5. 종료
+6. 검색: 검색어를 입력받아 제목에 그 글자가 들어간 할 일만 표로 보여 줍니다. 영어 대소문자는 구분하지 않고, 번호는 원래 목록의 번호를 그대로 보여 줍니다(그 번호로 바로 완료·삭제 가능).
 
 화면의 번호는 1부터 시작하고, 내부 리스트 위치는 0부터 시작합니다(`ask_number`에서 1을 빼서 변환). 잘못된 번호나 숫자가 아닌 입력은 안내 문구만 출력합니다.
 
 ### 파일 구조
 
-- `main.py`: 프로그램 전체. 함수 구성은 `load_todos` / `save_todos`(파일 읽기·쓰기), `show_todos`(표 출력), `add_todo` / `complete_todo` / `delete_todo`(메뉴 동작), `ask_number`(번호 입력 검사), `main`(메뉴 반복)입니다.
+- `main.py`: 프로그램 전체. 함수 구성은 `load_todos` / `save_todos`(파일 읽기·쓰기), `show_todos`(표 출력, 보여 줄 번호와 표 제목을 따로 받을 수 있음), `add_todo` / `complete_todo` / `delete_todo` / `search_todos`(메뉴 동작), `ask_number`(번호 입력 검사), `main`(메뉴 반복)입니다.
 - `todos.json`: 할 일 데이터. 개인 데이터라 `.gitignore`로 Git에서 제외합니다(`todos.broken.json`도 마찬가지).
 - `pyproject.toml`, `uv.lock`: 프로젝트 설정과 의존성 고정 파일.
 
